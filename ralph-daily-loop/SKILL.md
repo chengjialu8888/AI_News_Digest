@@ -891,7 +891,7 @@ echo "✅ 前置依赖验证通过: data/08-qa-report.json"
 
 Goal 9 同步写出 `output/daily-trends.json`，只保存最终三条趋势及其佐证、结构判断和下周观察。这样可视化阶段不需要重新读取全量新闻，也不会在新的上下文里重写趋势。
 
-默认使用 `image_gen__imagegen` 为三条趋势分别生成带中文标题与批判性判断的 16:9 PNG，图中文字直接写入图片。视觉后端由 `VISUAL_BACKEND` 控制：默认 `imagegen`，可选 `artist-lottery` 或 `mck-ppt`。全局视觉控制词默认使用：`粗颗粒胶片质感，高细节，Swiss editorial layout, retro computer UI, cybernetic collage, tech noir, brutalist graphic design`；它约束三张图的共同材质、版式纪律、信息密度和光影关系。只有 `artist-lottery` 启用时，才按日期 seed 从艺术家、艺术运动、工坊传统或文化视觉系统池 lottery 一个当日风格，并将 Lottery 作为叠加的艺术语法；不固定复古 poster、1920s fashion、Georgia O'Keeffe、Pollock 或任何单一模板。三张图共享全局控制词和当日视觉语法，但必须按趋势各自重做主体和构图，不能只换字换色。用 `view_image` 检查字号、错字、遮挡、主题关联和比例，不合格就重新优化 prompt。除非用户明确要求，不生成趋势可视化 HTML，也不使用 HTML/SVG/CSS 代替 imagegen。
+默认使用 `image_gen__imagegen` 为三条趋势分别生成带中文标题与批判性判断的 16:9 PNG，图中文字直接写入图片。视觉后端由 `VISUAL_BACKEND` 控制：默认 `imagegen`，可选 `artist-lottery`、`mck-ppt` 或 `html-editorial`。全局视觉控制词默认使用：`粗颗粒胶片质感，高细节，Swiss editorial layout, retro computer UI, cybernetic collage, tech noir, brutalist graphic design`；它约束三张图的共同材质、版式纪律、信息密度和光影关系。只有 `artist-lottery` 启用时，才按日期 seed 从艺术家、艺术运动、工坊传统或文化视觉系统池 lottery 一个当日风格，并将 Lottery 作为叠加的艺术语法；不固定复古 poster、1920s fashion、Georgia O'Keeffe、Pollock 或任何单一模板。三张图共享全局控制词和当日视觉语法，但必须按趋势各自重做主体和构图，不能只换字换色。用 `view_image` 检查字号、错字、遮挡、主题关联和比例，不合格就重新优化 prompt。除非用户明确要求，不生成趋势可视化 HTML；用户明确选择 `html-editorial` 时，使用 `visualization/html-editorial/render_daily_trends.py` 从 `output/daily-trends.json` 生成自包含 HTML、三张 16:9 PNG 和 contact sheet，不重新研究新闻。
 
 所有视觉后端都必须遵守仓库级 [DESIGN_PRINCIPLES.md](../DESIGN_PRINCIPLES.md) 的 `discover -> define -> enrich -> deliver` 方法；默认 ImageGen 与 Artist Lottery 不能直接从三条趋势跳到一张“看起来不错”的图。Goal 9 必须先提出至少 3 个在构图/空间、材料/光或情绪/编辑回应上有结构差异的方向，再定义视觉身份和信息不变量；ImageGen 用于建立主体、世界、材质和状态；最后由新上下文的独立 critic 只看最终截图、趋势输入和契约，完成 0-10 评分、1-2 轮收敛和删除审计。没有独立评审、删减记录和逐图 QA，不得标记为完成。
 - `daily-trends.json` / `visual-spec` 必须记录 `global_style_control`、`global_style_override` 和 `style_control_application`；三张独立 imagegen prompt 必须原样携带全局控制词。
@@ -929,6 +929,19 @@ python visualization/mck-ppt-design/render_daily_trends.py \
 ```
 
 渲染器使用 `likaku/Mck-ppt-design-skill` 的 MckEngine 和 S3/S4 机器门禁，输出三页 16:9 PPT 及三张 PNG。PNG 可插入飞书详细版；不应默认生成趋势可视化 HTML。艺术化模板仍可读取同一个 JSON，按场景选择视觉语言。
+
+### 可选 HTML Editorial 趋势可视化
+
+只有用户明确要求浏览器、HTMLbox、飞书截图或“每个 section 用 16:9 框展示”时启用：
+
+```bash
+VISUAL_BACKEND=html-editorial \
+  python visualization/html-editorial/render_daily_trends.py \
+  --trends-json output/daily-trends.json \
+  --out-dir output/html-editorial
+```
+
+它遵循工作区最新视觉规则：判断先于装饰、艺术机制与品牌层分离、三屏构图不能重复、每屏保留 2-3 个证据/机制节点和一条事实边界、移动端正文可读。默认三屏分别采用“双入口边界”“未闭合路径”和“分任务/证据窗口”三种空间语法。HTML 是独立可视化资产，不替代 Markdown、飞书详细版、结构化沉淀或 CSV；完整来源仍以日报正文为准。输出后必须检查 `qa.json`，并在需要发布时额外做桌面与 390px 截图检查。
 
 ## 输出路径
 - `output/feishu-card.md`

@@ -9,7 +9,7 @@ VISUAL_BACKEND=artist-lottery \
   python ralph-daily-loop/stage9.py
 ```
 
-The default is `VISUAL_BACKEND=imagegen`. The other explicit backend is `VISUAL_BACKEND=mck-ppt`; it is rendered by the Mck PPT command documented in the repository root README.
+The default is `VISUAL_BACKEND=imagegen`. The other explicit backends are `VISUAL_BACKEND=mck-ppt` and `VISUAL_BACKEND=html-editorial`; both are rendered by the commands documented in the repository root README. `html-editorial` is a browser/HTMLbox/Feishu screenshot asset, not a replacement for the normal daily-report HTML.
 
 Optional controls:
 
@@ -32,7 +32,7 @@ VISUAL_BACKEND=artist-lottery \
 - Art Basel Basel, Miami Beach, Hong Kong and Paris official exhibitor/artist pages are discovery sources, not standalone proof of historical or institutional grounding.
 - Classical entries may represent named artists, anonymous workshops, material traditions, or cultural visual systems. They must retain period, region, catalog query and collection source; anonymous works must not be falsely attributed to an individual.
 - A daily seed makes the draw reproducible; recent styles can be excluded; an explicit user override wins and is recorded as `override`.
-- The selected style controls material, composition grammar, color relationships and visual hierarchy. It must not override the day's trend meaning.
+- The selected style controls documented artistic mechanisms and composition grammar, not the whole brand identity. Apply [BRAND_VISUAL_CONTRACT.md](BRAND_VISUAL_CONTRACT.md) for palette relationships, grain and typography. For non-painting draws, default to a flat editorial translation of spatial rhythm and elements, not literal sculpture or museum dioramas. Neither layer may override the day's trend meaning.
 - **Mechanism fidelity comes before surface resemblance.** Before prompting, extract the documented or institutionally interpreted working mechanism: spatial relations, material/action logic, rhythm or use of silence, and viewing condition. Translate those mechanisms into the day's trend instead of using a name, palette, dots, glyphs, slashes, brush marks, sacred symbols, or other signature surfaces as a shortcut.
 - Three images must be newly composed for the three trends. Do not only swap labels, colors or text.
 - Avoid identifiable faces. Keep Chinese titles and critical judgements large, legible and unobstructed.

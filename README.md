@@ -147,6 +147,7 @@ AI News Digest 使用 9 层信源系统，把“覆盖面”和“可靠性”�
 | ImageGen 趋势图 | 默认后端；三大趋势各一张 16:9 图，图中文字直接生成，只保留批判性判断 | 让趋势先被看懂，再回到详细正文核验 |
 | 艺术家 Lottery 趋势图 | 可选后端；博物馆锚定的艺术家/艺术运动/工坊传统/文化视觉系统 + 三张 16:9 ImageGen 图 + 独立 Lottery 表格日志 | 给日报增加可复盘的视觉语法，风格服务于当日趋势而不是固定模板 |
 | Mck PPT 趋势图 | 三页咨询式 16:9 PPT + PNG，行动标题、关键佐证、结构判断、下周观察 | 把每日趋势变成可演示、可插图、可复盘的决策资产 |
+| HTML Editorial 趋势图 | 可选后端；自包含三屏 16:9 HTML、三张 PNG 和 contact sheet，分别使用双入口边界、未闭合路径、分任务/证据窗口 | 让趋势、机制、证据边界在浏览器、HTMLbox 或飞书截图中保持可读，并可长期复用 |
 | 结构化沉淀文档 | 按截图式分组表格记录板块、新闻、信号等级和首个原始链接 | 构建长期知识库、选题池和趋势命中率样本 |
 | 12 列 CSV | 表格、Base、Dashboard、检索和二次分析 | 让新闻从文章变成可查询、可聚合的数据资产 |
 | HTML | 浏览器预览、静态归档、跨团队分享 | 低成本发布和历史日报回看 |
@@ -189,6 +190,19 @@ python visualization/mck-ppt-design/render_daily_trends.py \
 ```
 
 渲染器遵循 Mck 的 S3/S4 机器门禁，产出 `content.json`、`gate_s3.json`、`gate_result.json`、三页 `.pptx` 和 `trend-1-mck.png` 至 `trend-3-mck.png`。PNG 固定为 16:9，可直接插入飞书详细版；如需公众号 HTML，必须由用户明确指定。完整来源仍留在日报正文，视觉层只承载判断入口。
+
+### HTML Editorial 趋势可视化
+
+工作区最新视觉规则已沉淀为一个显式可选后端：`html-editorial`。它不是默认日报 HTML 的替代品，而是面向浏览器、HTMLbox、飞书截图和 16:9 section 的趋势阅读资产。它继承 [DESIGN_PRINCIPLES.md](DESIGN_PRINCIPLES.md)、[日报图文一体架构](visualization/daily-imagegen-prompt-architecture.md) 和 [品牌视觉契约](visualization/artist-lottery/BRAND_VISUAL_CONTRACT.md)：判断先于装饰，艺术机制与品牌层分离，三屏构图必须有结构差异，证据边界必须可见，移动端正文必须可读。
+
+```bash
+VISUAL_BACKEND=html-editorial \
+  python visualization/html-editorial/render_daily_trends.py \
+  --trends-json output/daily-trends.json \
+  --out-dir output/html-editorial
+```
+
+它会生成 `index.html`、`trend-1.png` 至 `trend-3.png`、`contact-sheet.png` 和 `qa.json`。完整来源仍回到日报正文；HTML 后端只消费 Goal 9 已确认的 `daily-trends.json`，不重新研究或扩大事实。详细规则和后端比较见 [visualization/html-editorial/README.md](visualization/html-editorial/README.md)。
 
 ### Markdown / 飞书详细版文档
 
@@ -276,7 +290,8 @@ AI_News_Digest/
 │   ├── artist-lottery/
 │   │   ├── README.md
 │   │   └── record_case_review.py
-│   └── mck-ppt-design/
+│   ├── mck-ppt-design/
+│   └── html-editorial/
 ├── ralph-daily-loop/
 │   ├── style_contracts.py
 │   ├── fetch_bidclub.py
@@ -403,7 +418,7 @@ Review results can be appended with `visualization/artist-lottery/record_case_re
 
 ### Mck PPT Design trend visuals
 
-The repository now includes [likaku/Mck-ppt-design-skill](https://github.com/likaku/Mck-ppt-design-skill) (remote revision `e190e083`) as an optional consultant-style visual backend. The default visual backend is imagegen; the museum-grounded artist Lottery backend is also opt-in. Trend HTML is not generated unless the user explicitly requests it.
+The repository now includes [likaku/Mck-ppt-design-skill](https://github.com/likaku/Mck-ppt-design-skill) (remote revision `e190e083`) as an optional consultant-style visual backend. The default visual backend is imagegen; the museum-grounded artist Lottery backend is also opt-in. An additional `html-editorial` backend is available when the user explicitly wants browser, HTMLbox, Feishu screenshot, or three 16:9 section assets.
 
 Goal 9 writes the final three trends and their evidence to `output/daily-trends.json`. After the Markdown is confirmed, run:
 
@@ -414,6 +429,19 @@ python visualization/mck-ppt-design/render_daily_trends.py \
 ```
 
 The renderer follows Mck's machine-readable S3/S4 gates and produces `content.json`, `gate_s3.json`, `gate_result.json`, a three-slide `.pptx`, and `trend-1-mck.png` through `trend-3-mck.png`. The PNGs are fixed at 16:9 for Feishu; WeChat HTML requires an explicit user request. Full source evidence remains in the detailed report while the visual layer provides the decision entry point.
+
+### HTML Editorial trend visuals
+
+The latest workspace visual rules are available as an explicit `html-editorial` backend. It renders the same bounded `daily-trends.json` into a self-contained HTML reading system: three structurally different 16:9 frames, three PNG screenshots, and a contact sheet. The frames use a double-entry boundary, an open loop with a verification break, and split task/evidence windows. Each screen keeps one judgment, 2-3 mechanism/evidence nodes, and one limitation or next observation. It is designed for browser preview, HTMLbox, Feishu screenshots, and editorial review; it does not replace the normal daily-report HTML.
+
+```bash
+VISUAL_BACKEND=html-editorial \
+  python visualization/html-editorial/render_daily_trends.py \
+  --trends-json output/daily-trends.json \
+  --out-dir output/html-editorial
+```
+
+The backend inherits the repository's brand contract, integrated type-and-image rules, mobile readability checks, and evidence boundaries. It consumes Goal 9 output only; full source links and detailed facts stay in the report rather than being invented inside the visual layer.
 
 ### Design prompt method: a durable taste operating system
 

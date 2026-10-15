@@ -1,6 +1,14 @@
-# AI 日报图文一体出图架构 v2
+# AI 日报图文一体出图架构 v3
+
+2026-09-11 品牌更新：遵循 [品牌视觉契约](artist-lottery/BRAND_VISUAL_CONTRACT.md)。明度/饱和度关系、颗粒、字形层级是跨期不变量；具体色相、本期构图与艺术机制是变量。用户参考图不等于固定青黄绿品牌色。
 
 适用于默认 ImageGen 与 Artist Lottery。参考 2026-09-06 周报的图文一体范式，继承 `DESIGN_PRINCIPLES.md` 的 Discover → Define → Enrich → Deliver，不固定周报的柔光、纸张、微缩人物或配色，也不固定今天的卡拉瓦乔。用户当次要求优先。
+
+## Optional HTML Editorial backend
+
+当用户明确选择浏览器、HTMLbox、飞书截图或 16:9 section 资产时，使用 [`visualization/html-editorial/`](html-editorial/)。它与 ImageGen 共用 `daily-trends.json`、品牌视觉契约和证据边界，但交付物改为三屏 HTML + PNG，不把 HTML 当作 ImageGen 的替代默认值。
+
+HTML 后端的三种基础空间语法是：双入口边界、未闭合路径、分任务/证据窗口。它们只是可复用的关系骨架，不是固定模板；每期仍需根据趋势重写标题、节点、阅读路径和事实边界。每个 frame 必须保持 16:9，并在 frame 下方保留可读正文；手机测试检查的是阅读文本和无横向溢出，不把缩小后的画面文字误判为通过。
 
 ## 1. 先定命题，再抽取视觉机制
 
@@ -58,7 +66,10 @@ Exact title: {short_title}
 Exact product anchor, only if not repeated in title: {product_anchor}
 One qualification or critical line: {boundary_line}
 Use precise contemporary Chinese typography, large mobile-readable type and deliberate hierarchy.
-Material and color: {content_relevant_material_and_color}; not inherited automatically from the last issue.
+Art medium translation: {source_medium} -> {mechanisms} -> {editorial_translation}.
+Brand identity: {brand_palette_roles}, {film_grain}, {type_hierarchy}.
+Material and color: {content_relevant_material_and_color}, coordinated with the brand contract.
+For a non-painting draw, do not default to literal sculptural material or miniature figures.
 
 constraints:
 Only render supplied exact text. No invented numbers, scores, labels, UI controls or logos.

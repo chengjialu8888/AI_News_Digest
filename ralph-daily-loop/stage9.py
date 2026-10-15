@@ -21,13 +21,14 @@ DATA_DIR = Path("/data/userdata/daily-report/data")
 OUT_DIR = Path("/data/userdata/daily-report/output")
 DATE = os.environ.get("REPORT_DATE") or date.today().isoformat()
 VISUAL_BACKEND = os.environ.get("VISUAL_BACKEND", "imagegen").strip().lower()
-VALID_VISUAL_BACKENDS = {"imagegen", "artist-lottery", "mck-ppt"}
+VALID_VISUAL_BACKENDS = {"imagegen", "artist-lottery", "mck-ppt", "html-editorial"}
 if VISUAL_BACKEND not in VALID_VISUAL_BACKENDS:
     raise SystemExit(
         f"Unsupported VISUAL_BACKEND={VISUAL_BACKEND!r}; "
         f"choose one of {sorted(VALID_VISUAL_BACKENDS)}"
     )
 ARTIST_LOTTERY_ENABLED = VISUAL_BACKEND == "artist-lottery"
+HTML_EDITORIAL_ENABLED = VISUAL_BACKEND == "html-editorial"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 items = json.loads((DATA_DIR / "07b-deduped.json").read_text(encoding="utf-8"))
@@ -801,8 +802,8 @@ visual_style["prompt_trace"] = build_prompt_trace(
     visual_style.get("style_contract"), trends, trend_translation, visual_style.get("design_process")
 )
 
-# Keep the renderer input next to the final Markdown so Mck PPT visuals use
-# the same trend titles and evidence instead of re-parsing or re-inventing them.
+# Keep the renderer input next to the final Markdown so optional visual
+# backends use the same trend titles and evidence instead of re-parsing them.
 trend_payload = {
     "schema_version": "1.0",
     "date": DATE,
@@ -833,9 +834,13 @@ trend_payload = {
             "scoring": {"Fail": 0, "Pass": 1, "Excel": 2, "N/A": None},
             "human_review_only": True,
         },
-        "format": "16:9 PNG",
+        "format": "HTML 16:9 frames + PNG screenshots" if HTML_EDITORIAL_ENABLED else "16:9 PNG",
         "text_policy": "大字号中文标题 + 人话核心观点 + 一句批判性判断；不堆参数、机构名单或长摘要。",
-        "composition_policy": "三张图共享当日抽中的艺术家视觉语法，但主体、构图骨架和阅读路径必须不同。",
+        "composition_policy": (
+            "三屏分别使用双入口边界、未闭合路径和分任务窗口；每屏一个判断、2-3 个证据/机制节点和一条限制或下周观察。"
+            if HTML_EDITORIAL_ENABLED
+            else "三张图共享当日抽中的艺术家视觉语法，但主体、构图骨架和阅读路径必须不同。"
+        ),
         "no_identifiable_faces": True,
     },
     "trends": [
@@ -876,7 +881,7 @@ style_entry = {
     "catalog_policy": "默认抽取有官方博物馆馆藏或可靠目录锚点的艺术家、艺术运动、工坊传统和文化视觉系统；现代/当代机构与 Art Basel 作为现代/当代发现层，全球博物馆目录补充古典与跨文明视觉系统。艺术博览会只作发现层，古典与传统条目必须保留时期、地域、目录查询词和机制复核，不能把无名作品归给个人或把神圣符号当装饰。",
     "trend_titles": [t["title"] for t in trends],
     "visual_assets": [
-        f"reports/{DATE}-ai-daily/trends-imagegen/trend-{i}.png"
+        f"reports/{DATE}-ai-daily/{'html-editorial' if HTML_EDITORIAL_ENABLED else 'trends-imagegen'}/trend-{i}.png"
         for i in range(1, len(trends) + 1)
     ],
     "lottery_table_layout": {

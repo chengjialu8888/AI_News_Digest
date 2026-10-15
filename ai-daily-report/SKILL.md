@@ -770,7 +770,7 @@ follow-builders 负责固定 Builder 生态的持续追踪；BidClub 负责发�
 
 ## 第四阶段：日报输出
 
-生成 **五类输出**：飞书 Newsrun 卡片、Markdown/飞书详细版文档、结构化沉淀文档、CSV 结构化数据、HTML 版日报；其中详细版默认配套三张由 imagegen 直接生成“图 + 字”的 16:9 趋势 PNG。艺术家 Lottery 是可选视觉后端，Mck PPT 也是可选视觉后端；HTML 仍是独立的日报阅读产物，不作为趋势可视化的默认中间格式。
+生成 **五类输出**：飞书 Newsrun 卡片、Markdown/飞书详细版文档、结构化沉淀文档、CSV 结构化数据、HTML 版日报；其中详细版默认配套三张由 imagegen 直接生成“图 + 字”的 16:9 趋势 PNG。艺术家 Lottery、Mck PPT 和 HTML Editorial 都是可选视觉后端；HTML 日报仍是独立的日报阅读产物，`html-editorial` 则是用户明确选择时生成的三屏 16:9 趋势可视化资产。
 
 ### 首次使用产物偏好询问（强制）
 
@@ -793,7 +793,7 @@ follow-builders 负责固定 Builder 生态的持续追踪；BidClub 负责发�
 2. 生成每日 AI 日报 Markdown/HTML、CSV、飞书卡片草稿和结构化沉淀草稿，作为可审阅草稿。
 3. 向用户询问是否有补充条目、修改意见或需要调整的趋势判断。
 4. 用户如有补充，按需新增/合并/改写条目，并同步更新 Markdown/HTML、CSV、结构化沉淀草稿和卡片草稿。
-5. 用户补充确认后，基于最终 Markdown 的三大趋势新建当日 `visual-spec-YYYY-MM-DD.json`，读取 `VISUAL_BACKEND`（默认 `imagegen`，可选 `artist-lottery` 或 `mck-ppt`）。按后端重新选择每张图的视觉主体、构图方向、标签和必要颜色；ImageGen 后端为每条趋势生成一张独立的 16:9 PNG，图中文字直接由 imagegen 生成并与主题构图绑定。艺术家 Lottery 后端额外抽取博物馆锚定的艺术家、艺术运动、工坊传统或文化视觉系统，并记录日志；Mck PPT 后端按其专用门禁渲染。模板只复用视觉语法，不复用上一日报的图形、文案、标签、配色或 PNG。除非用户明确要求，不生成趋势可视化 HTML，也不通过 HTML/SVG/CSS 代替 imagegen。
+5. 用户补充确认后，基于最终 Markdown 的三大趋势新建当日 `visual-spec-YYYY-MM-DD.json`，读取 `VISUAL_BACKEND`（默认 `imagegen`，可选 `artist-lottery`、`mck-ppt` 或 `html-editorial`）。按后端重新选择每张图的视觉主体、构图方向、标签和必要颜色；ImageGen 后端为每条趋势生成一张独立的 16:9 PNG，图中文字直接由 imagegen 生成并与主题构图绑定。艺术家 Lottery 后端额外抽取博物馆锚定的艺术家、艺术运动、工坊传统或文化视觉系统，并记录日志；Mck PPT 后端按其专用门禁渲染；HTML Editorial 后端读取同一份 `daily-trends.json`，生成三屏自包含 HTML、16:9 PNG 和 contact sheet。模板只复用视觉语法，不复用上一日报的图形、文案、标签、配色或 PNG。除非用户明确要求，不生成趋势可视化 HTML，也不通过 HTML/SVG/CSS 代替 imagegen。
 6. 只有在可视化 QA 通过后，才把最终版本（含三张趋势图）写入飞书详细版文档和 Newsrun 结构化沉淀文档。
 7. 最后基于最终版结构化沉淀生成飞书 Newsrun 卡片并推送，同时保留本地 CSV、HTML 和可视化资产供长期运营复盘。
 8. 只有 `VISUAL_BACKEND=artist-lottery` 且可视化 QA 通过后，才把当日风格 Lottery 记录追加到统一的「AI日报｜艺术风格 Lottery」飞书文档；该日志与新闻结构化沉淀分开维护，只记录风格资产和复盘字段。
@@ -1062,7 +1062,7 @@ Podcast 入选正文时，必须在「观点与深度」或「海外建设者动
 - [ ] Lottery 风格通过“形似”检查：材质、构图、色彩和层次有执行，但没有用表面符号代替机制
 - [ ] 若神似检查失败，已重写 prompt 或重新 lottery；未以“看起来像”作为通过理由
 - [ ] 风格呈现出时尚感、编辑感和至少两层以上的视觉层次，没有廉价模板感
-- [ ] 未生成趋势可视化 HTML；只有用户明确要求时才例外
+- [ ] 未选择 `VISUAL_BACKEND=html-editorial` 时未生成趋势可视化 HTML；选择该后端时已生成 `index.html`、三张 16:9 PNG、contact sheet 和 `qa.json`
 - [ ] 图中只保留关键判断；完整事实和来源仍在详细版正文
 - [ ] 三张图已分别插入飞书详细版对应趋势段落之后
 - [ ] Feishu block id / file token 已写入元数据并完成回读
