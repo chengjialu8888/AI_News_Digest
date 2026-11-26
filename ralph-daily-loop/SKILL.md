@@ -219,7 +219,7 @@ node scripts/fetch.js "https://mp.weixin.qq.com/s/xxxxx" "$WORK_DIR/wechat-artic
 
 ## 发现与抓取
 
-BidClub 提供免密公开接口，不需要账号或 API Key：
+BidClub 提供免密公开接口，不需要账号或 API Key。完整的 endpoint、字段、标签和缓存约束以 [BidClub API 文档](https://bidclub.ai/api-docs) 为准：
 
     PYTHON=<python>
     $PYTHON ralph-daily-loop/fetch_bidclub.py \
@@ -228,7 +228,7 @@ BidClub 提供免密公开接口，不需要账号或 API Key：
       --state "$WORK_DIR/data/bidclub-state.json" \
       --since-hours 24
 
-扫描器只拉取最新分页 GET https://bidclub.ai/api/v1/episodes?limit=100&offset=0，按 published_at/date 过滤时间窗；命中新集后才按需请求 GET /api/v1/episodes/{slug}。不要每天轮询几 MB 的 feed-index，也不要把完整 transcript 写入阶段文件。
+扫描器默认只拉取最新分页 `GET /api/v1/episodes?limit=100&offset=0`，按 `published_at/date` 过滤时间窗；命中新集后才按需请求 `GET /api/v1/episodes/{slug}`。需要缩小扫描范围时，可传 `--show`、`--lang`、`--asset`、`--sector` 或 `--focus`，其中 `lang` 指单集原始语言，翻译字段保留在详情的 `*_alt` 字段。遵循响应里的 `pagination.next_offset`，不要每天轮询几 MB 的 `feed-index`，也不要把完整 transcript 写入阶段文件。列表 API 的公开缓存窗口约为 5 分钟，详情约为 1 分钟，不要 tight polling。
 
 ## 输出规则
 
@@ -241,15 +241,20 @@ BidClub 提供免密公开接口，不需要账号或 API Key：
       "summary": "来自 dek 或 TL;DR 的紧凑摘要",
       "board": "海外建设者",
       "date": "YYYY-MM-DD",
+      "lang": "EN | ZH",
+      "tag_assets": ["equities"],
+      "tag_sectors": ["ai_software"],
+      "tag_focus": ["technical"],
       "podcast": true,
       "podcast_show": "节目名",
       "podcast_evidence_excerpt": "来自 BidClub 摘要的有限证据摘录",
       "bidclub_url": "https://bidclub.ai/e/episode-slug",
       "bidclub_detail_url": "https://bidclub.ai/api/v1/episodes/episode-slug",
+      "source_api_docs": "https://bidclub.ai/api-docs",
       "podcast_detail_status": "fetched | metadata_only | skipped_limit"
     }
 
-data/00c-bidclub-podcasts.meta.json 记录 status、checked_at、since、recent_candidates、detail_fetched、detail_failures 和 errors。BidClub API 失败时，扫描器写入 [] 与 warning metadata，让其它 Goal 继续运行；不得编造节目或摘要。
+data/00c-bidclub-podcasts.meta.json 记录 `api_docs_url`、`endpoint`、`filters`、`page_count`、`pagination_next_offset`、status、checked_at、since、recent_candidates、detail_fetched、detail_failures 和 errors。BidClub API 失败时，扫描器写入 [] 与 warning metadata，让其它 Goal 继续运行；不得编造节目或摘要。
 
 ## 进入日报前的编辑规则
 

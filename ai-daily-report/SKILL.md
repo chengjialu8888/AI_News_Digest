@@ -147,7 +147,7 @@ description: |
 
 #### 1A-BidClub. 新增播客扫描
 
-每天额外检查 [BidClub.ai](https://bidclub.ai/) 的公开播客目录，作为海外建设者和观点层的补充信源。使用仓库内 ralph-daily-loop/fetch_bidclub.py：
+每天额外检查 [BidClub.ai](https://bidclub.ai/) 的公开播客目录，作为海外建设者和观点层的补充信源。接口字段、标签和分页约束以 [BidClub API 文档](https://bidclub.ai/api-docs) 为准；使用仓库内 `ralph-daily-loop/fetch_bidclub.py`：
 
     python ralph-daily-loop/fetch_bidclub.py \
       --out data/00c-bidclub-podcasts.json \
@@ -155,7 +155,7 @@ description: |
       --state data/bidclub-state.json \
       --since-hours 24
 
-扫描器只读取最新分页 API，按 published_at/date 过滤过去 24 小时，再对候选单集请求详情。它保留原始收听/观看链接与 BidClub 单集链接，只写入有限 TL;DR 摘录，不搬运完整 transcript；当日没有新增时写入空数组，当接口异常时写入 metadata warning，不能编造节目。
+扫描器默认读取最新分页 `GET /api/v1/episodes`，按 `published_at/date` 过滤过去 24 小时，再对候选单集请求 `GET /api/v1/episodes/{slug}` 详情。可按需传入 `--show`、`--lang`、`--asset`、`--sector`、`--focus` 缩小范围，并保留 `lang`、`tag_assets`、`tag_sectors`、`tag_focus` 等官方元数据。它保留原始收听/观看链接与 BidClub 单集链接，只写入有限 TL;DR 摘录，不搬运完整 transcript；当日没有新增时写入空数组，当接口异常时写入 metadata warning，不能编造节目。不要高频轮询 `feed-index`；它只用于偶尔的全量发现或镜像。
 
 入选日报的 BidClub 节目必须经过原始节目链接核验，并写出核心论点、2-3 条关键依据、编辑判断或反证、限制条件和收听/观看链接。BidClub 的 TL;DR、digest 与 transcript 是研究辅助材料，不能单独充当独立事实来源。
 
@@ -489,7 +489,7 @@ curl -sH "User-Agent: $UA" "https://aihot.virxact.com/api/public/items?mode=sele
 | **Tier 3（英文）** | TechCrunch、The Verge、Reuters、Bloomberg、TLDR、Product Hunt、Huggingface | 海外一手信息 |
 | **Tier 4（数据型）** | aicpb.com、AIwatch.ai、Toolify.ai、Trust MRR | 产品数据与榜单 |
 | **Tier 5（Builder Feed）** | follow-builders 中心化 Feed（X推文 + 播客 + 博客） | 海外建设者一手动态 |
-| **Tier 5B（BidClub 播客）** | [BidClub.ai](https://bidclub.ai/) 公开播客目录、单集详情与 RSS | 更广泛的 AI 播客发现、观点摘要和原始节目入口 |
+| **Tier 5B（BidClub 播客）** | [BidClub.ai](https://bidclub.ai/) 公开播客目录、[API 文档](https://bidclub.ai/api-docs)、单集详情与 RSS | 更广泛的 AI 播客发现、观点摘要和原始节目入口 |
 | **Tier 6（虾评增强）** | news-aggregator-skill（28信源批量抓取）、content-trend-researcher（趋势验证）、smart-web-fetch（反爬降级） | 增强覆盖 + 趋势验证 + 抓取可靠性 |
 | **Tier 7（agents-radar MCP）** | agents-radar 托管 MCP Server（10 信源 AI 生态日报：GitHub / ArXiv / HN / HF / PH / Dev.to / Lobste.rs / Anthropic / OpenAI sitemap） | 预结构化 AI 生态数据 + 跨工具对比 + 社区情绪 |
 | **Tier 7（公众号/社交）** | Sensight social_search、大厂公众号、行业深度公众号、wechat-article-fetch 微信全文抓取 | 微信生态首发内容 + 可回溯原文全文 |
@@ -607,7 +607,7 @@ Anthropic、xAI、百度/文心、华为/盘古、MiniMax、月之暗面/Kimi、
 
 follow-builders 负责固定 Builder 生态的持续追踪；BidClub 负责发现更广泛的播客与 recorded conversation。两条来源都归入「海外建设者」，但分别保留来源标记，便于后续判断是 Builder 原话还是节目访谈。
 
-每天使用 BidClub 最新分页接口，候选命中后读取单集详情中的 tldr_md 或 digest_md。阶段快照只保留紧凑证据摘录和原始链接，完整 transcript 留在 BidClub 的详情/下载接口中按需打开。没有原始节目链接时，只能作为待核验线索，不得用摘要中的未经复核数字做趋势证据。
+每天使用 BidClub 最新分页接口，候选命中后读取单集详情中的 `tldr_md` 或 `digest_md`。阶段快照只保留紧凑证据摘录和原始链接，完整 transcript 留在 BidClub 的详情/下载接口中按需打开。API 的 `pagination.next_offset`、原始语言 `lang` 与官方标签进入元数据，便于按节目、语言和主题复盘。没有原始节目链接时，只能作为待核验线索，不得用摘要中的未经复核数字做趋势证据。
 
 #### Feed 中覆盖的 Builder 列表（25人）
 
