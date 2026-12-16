@@ -320,6 +320,8 @@ def build_style_contract(entry):
         f"不要把 {label} 的姓名、代表作或标志性图案直接当作 prompt。",
         "不要复制具体作品、神圣符号、文物图像、logo 或可识别人物。",
         "不要只换颜色、纹理或边框；三张趋势图必须有不同主体和构图骨架。",
+        "不要把通用黑体、宋体或书法字叠在背景上充当图文融合；避免PPT标题块、立体金属字和细节密排。",
+        "不要用细碎笔触、满幅微纹理、细线网络或大量小物件堆砌丰富度；高细节不能覆盖大开大合的用户偏好。",
     ]
     return {
         "contract_version": STYLE_CONTRACT_VERSION,
@@ -337,6 +339,9 @@ def build_style_contract(entry):
             "先写当天趋势改变的结构变量，再选择两个以上机制承载它。",
             "保持机制不变、主体和构图重做；艺术家姓名只保留为 provenance。",
             "把事实、解释、推断分开记录，图像只做判断入口，详细证据回到日报正文。",
+            "字体即画面：先设计核心字组的笔画、字腔与新闻主体的关系，再选择或定制字形；保持字义和手机阅读顺序清晰。",
+            "遵循用户大笔触厚涂或丝网印刷的媒介偏好；不固定艺术家，不自动照搬抽中媒介的金属反光或精密浮雕。",
+            "先建立大块面、少量主要形体、明确动势和负空间，再保留解释新闻所必需的局部；手机缩略下仍须读懂主体关系。",
         ],
         "anti_patterns": anti_patterns,
         "fit_signals": base["fit_signals"],
@@ -346,9 +351,25 @@ def build_style_contract(entry):
             "subject_and_spatial_relation",
             "material_and_light",
             "type_and_information_hierarchy",
+            "typography_as_image",
+            "visual_scale_and_restraint",
             "exclusions_and_cultural_safety",
         ],
         "evaluator_subchecks": [
+            {
+                "id": "visual_scale_and_restraint",
+                "stage": "craft",
+                "question": "画面是否靠大形体、宽笔触和明确动势成立，而非细碎笔触与细节堆积？",
+                "pass_condition": "main action and masses remain clear at mobile scale; detail is sparse and semantically necessary; no all-over microtexture or fine-line clutter; boldness is not simulated by blur or oversized type alone",
+                "return_to": "trend_translation",
+            },
+            {
+                "id": "typography_as_image",
+                "stage": "trend_translation",
+                "question": "核心字形是否参与主体关系、字腔和阅读路径，而非只换字体或散放文字？",
+                "pass_condition": "removing the core lettering changes the composition; strokes or counters clarify the news relationship; Chinese and product names remain mobile-readable",
+                "return_to": "trend_translation",
+            },
             {
                 "id": "mechanism_count",
                 "stage": "mechanism_extract",

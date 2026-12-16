@@ -33,6 +33,7 @@ AI News Digest 是一个面向 **AI 从业者、投资研究者、产品经理�
 - 带信号等级的内容筛选：重磅 / 值得关注 / 常规
 - 可沉淀到表格、看板或知识库的 **12 列 CSV**
 - 飞书 **Newsrun 卡片**、**详细版文档**、**结构化沉淀文档**、CSV 和 HTML 五类产物
+- 飞书卡片模板与详细版日期展示遵循 [飞书交付偏好](FEISHU_DELIVERY_PREFERENCES.md)（11.12—11.13 JSON基准，详细版不逐条标日期）。
 - 每天通过 [BidClub API](https://bidclub.ai/api-docs) 扫描 [BidClub.ai](https://bidclub.ai/) 过去 24 小时新增播客，把节目观点作为「海外建设者」的补充入口；保留原始收听链接、原始语言、主题标签与有限证据摘录，支持按节目、语言和主题过滤
 - 详细版默认配套由 imagegen 直接生成“图 + 字”的三张 16:9 趋势 PNG；需要艺术化输出时，可选开启艺术家 Lottery：从 MoMA、Centre Pompidou 等现代/当代机构，以及 The Met、大英博物馆、卢浮宫、雅典国立考古博物馆、柏林国家博物馆群/佩加蒙博物馆、墨西哥国立人类学博物馆和哥伦比亚国家博物馆的官方目录抽取艺术家、艺术运动、工坊传统或文化视觉系统。开启后每日风格会追加到统一的「AI日报｜艺术风格 Lottery」飞书文档；HTML 仍是独立日报阅读产物，不是趋势图默认中间格式
 - `初创动向` 每日优先扫描 AI 产品上游供给层与下游产品层的 AI-native startup，关注现金流/经营信号和成长线索；普通垂类公司不纳入，不把融资额当作商业成功
@@ -412,7 +413,7 @@ The workflow produces a set of operational artifacts and asks for preferences be
 
 ### Artist Lottery as a cumulative visual research system
 
-The Lottery backend now emits a `style_contract`, not just an artist name. It turns museum provenance into six executable prompt slots: mechanism fact, trend proposition, subject/spatial relation, material/light, information hierarchy, and exclusions. An `evaluation_contract` routes a failed review back to `catalog`, `mechanism_extract`, `trend_translation`, `prompt`, or `craft`, so “make it better” becomes a concrete repair action. The evaluator receives the delivered image, trend input, and contract, not the generator's private reasoning or self-assessment.
+The Lottery backend now emits a `style_contract`, not just an artist name. It turns museum provenance into six executable visual slots: mechanism fact, trend proposition, subject/spatial relation, material/light, information hierarchy, and exclusions. An `evaluation_contract` routes a failed review back to `catalog`, `mechanism_extract`, `trend_translation`, `prompt`, or `craft`, so “make it better” becomes a concrete repair action. The evaluator receives the delivered image, trend input, and contract, not the generator's private reasoning or self-assessment.
 
 Review results can be appended with `visualization/artist-lottery/record_case_review.py` to `data/art-style-cases.json`. Future draws use reviewed accepted, rework, and rejected cases to reduce mechanical repetition and retain `case_id`, failure type, repair action, and user feedback. This turns visual taste into a calibratable operating asset for long-run editorial and knowledge work rather than a disposable daily skin.
 

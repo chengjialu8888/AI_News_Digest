@@ -81,6 +81,18 @@ The mechanism lexicon is organized around space, material, rhythm, viewing condi
 
 ## Design Prompt Method
 
+### Bold scale and restraint (2026-11-18)
+
+Default to large masses, broad strokes, decisive movement and meaningful negative space. Avoid fragmented brushwork, all-over microtexture, dense fine-line networks and excessive small props. Detail must clarify the specific news; remove it otherwise. Impasto is not a request for more texture, and screenprint is not a request for distressed noise. Do not confuse bold composition with giant type, blur or crude execution.
+
+Record `visual_scale_and_restraint` in each prompt/spec: main action, principal forms, mass/stroke scale, essential details, removed details and mobile-scale review. For a finely worked Lottery tradition, translate its documented organizing mechanism at a larger scale where faithful; otherwise record incompatibility and a constrained redraw. Do not fix an artist or silently erase the selected style. The dated section in [BRAND_VISUAL_CONTRACT.md](BRAND_VISUAL_CONTRACT.md) takes priority over generic “high detail” controls.
+
+### Typography-as-image preference (2026-11-18)
+
+Follow the dated typography section in [BRAND_VISUAL_CONTRACT.md](BRAND_VISUAL_CONTRACT.md). Do not default to sans-serif, Song/Ming, or brush calligraphy as a shortcut to sophistication. Design custom display letterforms and subject together: strokes carry the news relationship, counters create meaningful space, and secondary copy belongs to that space. Preserve Chinese character structure and mobile readability. Record `typography_as_image` in the prompt/spec, including core words, stroke/subject relationship, counter-space, bilingual pairing and reading order. Merely changing fonts or scattering text diagonally fails this requirement.
+
+Prefer the user's broad painterly impasto or screenprint direction when constraining the Lottery medium; do not fix an artist or copy the reference poster. Metallic sheen, precision relief and excessive microdetail are excluded by default. Preserve the original draw and user-directed filtering/redraw provenance.
+
 Daily prompts additionally follow [Daily ImageGen Architecture v2](../daily-imagegen-prompt-architecture.md). Borrow the weekly report's action-led integrated typography, not its palette or miniature-object template. Keep one short thesis, one product anchor and at most one qualification; preserve evidence metadata off-image. Review with headline-hidden, story-substitution and mobile-readability tests.
 
 Lottery follows the repository-wide [DESIGN_PRINCIPLES.md](../../DESIGN_PRINCIPLES.md) contract. The selected artist or visual system is only the provenance and mechanism source; the work must still move through four explicit stages:
